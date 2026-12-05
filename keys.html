@@ -3,30 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ключевые знаки</title>
+<title>Ключевые знаки и валторна in F</title>
 <style>
 :root{
   color-scheme:light dark;
-  --page:#faf9f5;--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#85837c;
+  --page:#faf9f5;--card:#ffffff;--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#85837c;
   --border:rgba(0,0,0,.12);--bg-neutral:#f1efe8;
   --bg-accent:#e6f1fb;--fill-accent:#378add;
   --bg-orange:#faeeda;--text-orange:#633806;
   --bg-aqua:#e1f5ee;--text-aqua:#085041;
+  --bb:#c42b2b;--f:#1f5fbf;--ok:#3a7a12;
+  --key-white:#ffffff;--key-black:#2c2c2a;--key-line:#888780;
+  --key-nat:#7cc152;--key-nat-dark:#3f7d1f;
+  --key-sharp:#f07aa8;--key-sharp-dark:#8e2453;
+  --key-flat:#6cc0f5;--key-flat-dark:#1d5e99;
   --radius:8px;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --page:#191919;--text-primary:#ececea;--text-secondary:#b4b2a9;--text-muted:#8b8982;
+    --page:#191919;--card:#202020;--text-primary:#ececea;--text-secondary:#b4b2a9;--text-muted:#8b8982;
     --border:rgba(255,255,255,.14);--bg-neutral:rgba(255,255,255,.08);
     --bg-accent:rgba(55,138,221,.2);--fill-accent:#85b7eb;
     --bg-orange:rgba(239,159,39,.2);--text-orange:#fac775;
     --bg-aqua:rgba(29,158,117,.22);--text-aqua:#9fe1cb;
+    --bb:#ff7d75;--f:#7db2ff;--ok:#95d65c;
+    --key-white:#e9e7e1;--key-black:#0d0d0c;--key-line:#5c5b57;
   }
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--text-primary);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+main{max-width:560px;margin:0 auto;padding:16px 14px 48px}
 h1{font-size:18px;font-weight:500;margin:4px 0 14px}
+h2{font-size:17px;font-weight:500;margin:34px 0 10px;padding-top:16px;border-top:.5px solid var(--border)}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;cursor:pointer}
+button:active{transform:scale(.98)}
+svg{display:block}
+
+/* часть 1: ключевые знаки (как было) */
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .c{border:.5px solid var(--border);border-radius:var(--radius);padding:8px 1px;text-align:center;cursor:pointer;min-height:112px;color:var(--text-secondary)}
 .c.e{border-style:dashed;cursor:default}
@@ -37,13 +50,13 @@ h1{font-size:18px;font-weight:500;margin:4px 0 14px}
 .nm{font-size:15px;font-weight:500;line-height:1.3}
 .c.sel .nm{font-size:17px}
 .sub{font-size:11px;color:var(--text-muted);margin-bottom:6px}
-.seg{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;align-items:center;margin-top:14px;height:16px}
-.seg i{display:block;height:6px;border-radius:2px;background:var(--bg-neutral);cursor:pointer}
-.seg i.f{background:var(--bg-aqua)}
-.seg i.s{background:var(--bg-orange)}
-.seg i.on{height:14px;background:var(--text-secondary)}
-.seg i.on.f{background:var(--text-aqua)}
-.seg i.on.s{background:var(--text-orange)}
+.segbar{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;align-items:center;margin-top:14px;height:16px}
+.segbar i{display:block;height:6px;border-radius:2px;background:var(--bg-neutral);cursor:pointer}
+.segbar i.f{background:var(--bg-aqua)}
+.segbar i.s{background:var(--bg-orange)}
+.segbar i.on{height:14px;background:var(--text-secondary)}
+.segbar i.on.f{background:var(--text-aqua)}
+.segbar i.on.s{background:var(--text-orange)}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;height:24px;background:transparent;width:calc(100% - 100%/15 + 18px);margin:2px 0 0 calc(100%/30 - 9px)}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border)}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border)}
@@ -58,15 +71,56 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .chip.last{outline:1px solid currentColor;font-weight:500}
 .lbl{font-size:13px;color:var(--text-secondary);margin:16px 0 6px}
 #rule{font-size:14px;color:var(--text-secondary);margin:14px 0 12px;min-height:42px}
-button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;cursor:pointer}
-button:active{transform:scale(.98)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-top:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+/* переключатели-сегменты (как RU/EN) */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;max-width:100%}
+.seg button{border:0;border-radius:0;background:none;color:var(--text-muted);font-size:14px;font-weight:500;padding:0 12px;height:36px;white-space:nowrap}
+.seg button + button{border-left:1px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--text-primary);color:var(--page)}
+.ctlrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.cap{font-size:13px;color:var(--text-secondary)}
+
+/* часть 3: валторна */
+.kbtitle{font-size:13px;color:var(--text-secondary);margin:14px 0 4px}
+.kbtitle b{font-weight:500;color:var(--text-primary)}
+.card{background:var(--card);border:.5px solid var(--border);border-radius:14px;padding:16px 18px 14px;min-height:300px;cursor:pointer;user-select:none;margin-top:10px}
+.csub{font-size:13px;color:var(--text-muted);margin:0}
+.big{font-size:32px;font-weight:600;line-height:1.15}
+.mid{font-size:23px;font-weight:600;line-height:1.2}
+.alt{font-size:15px;color:var(--text-muted);font-weight:400}
+.oct{font-size:13px;color:var(--text-muted);margin:2px 0 0}
+.fb{font-size:34px;font-weight:700;color:var(--bb);line-height:1.05;padding:0 8px}
+.ff{font-size:21px;font-weight:500;color:var(--f);line-height:1.2;display:inline-block;padding:1px 8px;border-radius:8px;border:2px solid transparent}
+.ff.best{border-color:var(--ok)}
+.flab{font-size:12px;color:var(--text-muted)}
+.ans{border-top:.5px solid var(--border);margin-top:12px;padding-top:6px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hint{margin:16px 0 0;font-size:13px;color:var(--text-muted)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.btns button{height:44px}
+.btns button.pri{background:var(--text-primary);border-color:var(--text-primary);color:var(--page);font-weight:500}
+#prog{margin:10px 0 0;font-size:13px;color:var(--text-muted)}
+select{font:inherit;font-size:14px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text-primary);padding:0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th{text-align:start;font-weight:500;color:var(--text-muted);font-size:13px;padding:6px 8px;border-bottom:.5px solid var(--border)}
+td{padding:7px 8px;border-bottom:.5px solid var(--border);white-space:nowrap}
+td.cc{color:var(--ok);font-weight:500}
+td.b{color:var(--bb);font-weight:700}
+td.fz span{color:var(--f);display:inline-block;padding:0 6px;border-radius:6px;border:2px solid transparent}
+td.fz span.best{border-color:var(--ok)}
+.note{font-size:13px;color:var(--text-muted);margin:12px 0 0}
+.scroll{overflow-x:auto}
 </style>
 </head>
 <body>
 <main>
+
+<!-- ЧАСТЬ 1. Ключевые знаки -->
 <h1>Ключевые знаки</h1>
 <div class="strip" id="strip"></div>
-<div class="seg" id="seg"></div>
+<div class="segbar" id="segbar"></div>
 <input type="range" id="k" min="-7" max="7" step="1" value="0" aria-label="Число знаков при ключе">
 <div class="ends"><span>7 бемолей</span><span>0</span><span>7 диезов</span></div>
 <div id="de"></div>
@@ -74,21 +128,133 @@ button:active{transform:scale(.98)}
 <div class="chips" id="rs"></div>
 <div class="lbl">Бемоли в обратном порядке</div>
 <div class="chips" id="rf"></div>
+
+<!-- ЧАСТЬ 2. Гамма на клавиатуре -->
 <div class="lbl">Звуки мажорной гаммы</div>
-<div class="chips" id="sc"></div>
+<div id="scalekb"></div>
+<div class="legend">
+  <span><b style="background:var(--key-nat)"></b>без знака</span>
+  <span><b style="background:var(--key-sharp-dark)"></b>диез</span>
+  <span><b style="background:var(--key-flat-dark)"></b>бемоль</span>
+  <span>на белых клавишах (ми♯, си♯, до♭, фа♭) — те же цвета ярче:
+  <b style="background:var(--key-sharp);margin-left:4px"></b><b style="background:var(--key-flat)"></b></span>
+  <span>обведена тоника</span>
+</div>
 <div id="rule"></div>
 <button id="h">Скрыть ответ</button>
+
+<!-- ЧАСТЬ 3. Валторна in F -->
+<h2>Валторна in F</h2>
+<div class="ctlrow">
+  <div class="seg" id="mode" role="group" aria-label="Режим">
+    <button data-v="scale">Гамма</button><button data-v="chord">Аккорд</button><button data-v="cards">Карточки</button>
+  </div>
+</div>
+
+<div id="viewer">
+  <div class="ctlrow" id="chordrow">
+    <div class="seg" id="ctype" role="group" aria-label="Аккорд">
+      <button data-v="maj">maj</button><button data-v="min">min</button><button data-v="dim">dim</button><button data-v="dom7">7</button><button data-v="maj7">maj7</button><button data-v="min7">min7</button>
+    </div>
+  </div>
+  <div class="ctlrow" id="rootrow">
+    <span class="cap">От ноты:</span>
+    <div class="seg" id="rootL" role="group" aria-label="Нота">
+      <button data-v="0">до</button><button data-v="1">ре</button><button data-v="2">ми</button><button data-v="3">фа</button><button data-v="4">соль</button><button data-v="5">ля</button><button data-v="6">си</button>
+    </div>
+    <div class="seg" id="rootA" role="group" aria-label="Знак">
+      <button data-v="-1">♭</button><button data-v="0">♮</button><button data-v="1">♯</button>
+    </div>
+  </div>
+  <div class="cap" id="vcap"></div>
+  <div class="kbtitle"><b>Концертный строй</b> · звучит</div>
+  <div id="kbconcert"></div>
+  <div class="kbtitle"><b>Валторна in F</b> · пишется</div>
+  <div id="kbhorn"></div>
+  <div class="legend">
+    <span style="color:var(--bb);font-weight:700">12</span><span>B♭-сторона</span>
+    <span style="color:var(--f)">12</span><span>F-сторона</span>
+  </div>
+  <p class="note">Гамма — от тоники из ползунка ключевых знаков вверху; аккорд — от ноты, выбранной здесь. Концертные ноты зелёные (на чёрных клавишах тёмно-зелёные). Аппликатуры — стандартные для двойной валторны F/B♭; сверь со своими.</p>
+</div>
+
+<div id="cards">
+  <div class="ctlrow">
+    <select id="sp" aria-label="Написание"><option value="s">Диезы ♯</option><option value="f">Бемоли ♭</option></select>
+    <select id="dir" aria-label="Направление"><option value="c">Концерт → валторна</option><option value="h">Валторна → концерт</option></select>
+  </div>
+  <div class="ctlrow">
+    <span class="cap">Без ♯/♭:</span>
+    <div class="seg" id="flt" role="group" aria-label="Фильтр">
+      <button data-v="0">в концерте</button><button data-v="1">все ноты</button><button data-v="2">in F</button>
+    </div>
+  </div>
+  <div class="cap" id="fout"></div>
+  <div class="card" id="card" role="button" tabindex="0" aria-live="polite"></div>
+  <div class="btns">
+    <button id="again" type="button">Ещё раз</button><button id="know" type="button" class="pri">Знаю</button>
+    <button id="flip" type="button">Перевернуть</button><button id="shuf" type="button">Перемешать</button>
+  </div>
+  <p id="prog"></p>
+  <div class="lbl">Вся таблица</div>
+  <div class="scroll"><table><thead><tr><th>Концерт</th><th>Пишется in F</th><th>B♭</th><th>F</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p class="note">Красные цифры — B♭-сторона (с большим пальцем), синие — F-сторона, зелёная рамка — более чистый по строю вариант. Клавиши: пробел — перевернуть, → знаю, ← ещё раз.</p>
+</div>
+
 </main>
 <script>
+{
+// ---------- общие данные
 const L=["до","ре","ми","фа","соль","ля","си"];
+const NAT=[0,2,4,5,7,9,11];
 const SO=[3,0,4,1,5,2,6],FO=[6,2,5,1,4,0,3];
 const MR=["до♭","соль♭","ре♭","ля♭","ми♭","си♭","фа","до","соль","ре","ля","ми","си","фа♯","до♯"];
+const ROOT=[[0,-1],[4,-1],[1,-1],[5,-1],[2,-1],[6,-1],[3,0],[0,0],[4,0],[1,0],[5,0],[2,0],[6,0],[3,1],[0,1]];
 const MD=["Ces","Ges","Des","As","Es","B","F","C","G","D","A","E","H","Fis","Cis"];
 const NR=["ля♭","ми♭","си♭","фа","до","соль","ре","ля","ми","си","фа♯","до♯","соль♯","ре♯","ля♯"];
 const ND=["as","es","b","f","c","g","d","a","e","h","fis","cis","gis","dis","ais"];
-const k=document.getElementById('k');let hid=false;
+const ACC={"-3":"♭♭♭","-2":"♭♭","-1":"♭","0":"","1":"♯","2":"♯♯","3":"♯♯♯"};
+const accOf=(letter,midi)=>(((midi%12)-NAT[letter]+18)%12)-6;
+const nameOf=(letter,acc)=>L[letter]+ACC[acc];
+const isBlack=midi=>[1,3,6,8,10].includes(midi%12);
+const keyColor=(acc,midi)=>{const d=isBlack(midi)?'-dark':'';return acc>0?'var(--key-sharp'+d+')':acc<0?'var(--key-flat'+d+')':'var(--key-nat'+d+')'};
+// цвет клавиши: зелёный — без знака, розовый — диез, голубой — бемоль; на чёрных клавишах тёмный оттенок, на белых яркий
+// аппликатуры двойной валторны (написанная нота in F): [B♭-сторона, F-сторона]
+const FING={54:['123','2'],55:['13','0'],56:['23','23'],57:['12','12'],58:['1','1'],59:['2','2'],60:['0','0'],61:['23','12'],62:['12','1'],63:['1','2'],64:['2','0'],65:['0','1'],66:['12','2'],67:['1','0'],68:['2','23'],69:['12','12'],70:['1','1'],71:['2','2'],72:['0','0'],73:['23','12'],74:['12','1'],75:['1','2'],76:['2','0'],77:['0','1'],78:['2','2'],79:['0','0'],80:['2','23'],81:['0','12'],82:['1','1'],83:['2','2'],84:['0','0']};
+const BEST={67:true},FSIDE={67:true};
+const $=id=>document.getElementById(id);
+const k=$('k');let hid=false;
+let st={mode:'scale',ctype:'maj',rootL:0,rootA:0,sp:'s',dir:'c',flt:1};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('keysHorn')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('keysHorn',JSON.stringify(st))}catch(e){}};
+
+// ---------- клавиатура: low/high — белые клавиши по краям; marks: midi -> {fill, ring}; labels: midi -> [{t, c, b}]
+function keyboard(low,high,marks,labels){
+  const W=30,H=96,BW=18,BH=60,whites=[],blacks=[];
+  for(let m=low;m<=high;m++){if(NAT.includes(m%12))whites.push(m)}
+  whites.forEach((m,i)=>{if(i<whites.length-1&&whites[i+1]-m===2)blacks.push([i*W+W-BW/2,m+1])});
+  const lines=labels?Math.max(0,...Object.values(labels).map(a=>a.length)):0;
+  const lh=12,band=lines?lines*lh*2+10:4;
+  const width=whites.length*W,height=H+band;
+  let s=`<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="клавиатура">`;
+  const rect=(x,w,h,m,black)=>{const mk=marks[m];const fill=mk?mk.fill:(black?'var(--key-black)':'var(--key-white)');
+    let r=`<rect x="${x+.25}" y=".25" width="${w-.5}" height="${h}" rx="3" style="fill:${fill};stroke:var(--key-line)" stroke-width=".5"/>`;
+    if(mk&&mk.ring)r+=`<rect x="${x+2}" y="2.5" width="${w-4}" height="${h-4.5}" rx="3" fill="none" style="stroke:${black?'#ffffff':'#1f1f1e'}" stroke-width="2"/>`;return r};
+  // обводка тоники: на чёрной клавише белая, на белой — тёмная
+  whites.forEach((m,i)=>{s+=rect(i*W,W,H,m,false)});
+  blacks.forEach(([x,m])=>{s+=rect(x,BW,BH,m,true)});
+  const text=(x,y,lab)=>`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" style="fill:${lab.c||'var(--text-secondary)'}"${lab.b?' font-weight="700"':''}>${lab.t}</text>`;
+  if(labels){
+    whites.forEach((m,i)=>{(labels[m]||[]).forEach((lab,j)=>{s+=text(i*W+W/2,H+lh+j*lh,lab)})});
+    blacks.forEach(([x,m])=>{(labels[m]||[]).forEach((lab,j)=>{s+=text(x+BW/2,H+lh*(lines+1)+6+j*lh,lab)})});
+  }
+  return s+'</svg>';
+}
+// подписи белых клавиш — сразу под ними, подписи чёрных — ниже, отдельными строками, чтобы соседние не налезали
+
+// ---------- часть 1
 function row(id,order,n,type,sign){
- const el=document.getElementById(id);el.innerHTML='';
+ const el=$(id);el.innerHTML='';
  const cnt=type===(n>0?'s':'f')&&!hid?Math.abs(n):0;
  order.forEach((idx,i)=>{
   const d=document.createElement('div');
@@ -104,38 +270,168 @@ function cell(m,sel){
  const sg=m>0?m+'♯':m<0?(-m)+'♭':'0';
  return '<div class="c'+(sel?' sel':'')+'" data-m="'+m+'"><div class="sg '+t+'">'+sg+'</div><div class="nm">'+(hid?'?':MR[i])+'</div><div class="sub">мажор</div><div class="nm">'+(hid?'?':NR[i])+'</div><div class="sub">минор</div></div>';
 }
+
+const CHORDS={
+ maj:{iv:[0,4,7],st:[0,2,4],sym:'',name:'мажорное трезвучие'},
+ min:{iv:[0,3,7],st:[0,2,4],sym:'m',name:'минорное трезвучие'},
+ dim:{iv:[0,3,6],st:[0,2,4],sym:'dim',name:'уменьшённое трезвучие'},
+ dom7:{iv:[0,4,7,10],st:[0,2,4,6],sym:'7',name:'доминантсептаккорд'},
+ maj7:{iv:[0,4,7,11],st:[0,2,4,6],sym:'maj7',name:'большой мажорный септаккорд'},
+ min7:{iv:[0,3,7,10],st:[0,2,4,6],sym:'m7',name:'малый минорный септаккорд'}};
+const LATIN=['C','D','E','F','G','A','B'];
+const latin=(letter,acc)=>LATIN[letter]+(acc>0?'♯'.repeat(acc):acc<0?'♭'.repeat(-acc):'');
+// интервалы от основного тона в полутонах (iv) и шаги по буквам (st), чтобы ноты писались правильно: ми♭, а не ре♯
+const SCALE={iv:[0,2,4,5,7,9,11,12],st:[0,1,2,3,4,5,6,7],name:'мажорная гамма'};
+// ---------- часть 2: гамма на клавиатуре, вверх от тоники
+function scaleKeyboard(n){
+ const i=n+7,[rl,ra]=ROOT[i],marks={},labels={};
+ const root=60+((NAT[rl]+ra+12)%12);
+ if(!hid){
+  SCALE.iv.forEach((iv,j)=>{
+   const letter=(rl+SCALE.st[j])%7,m=root+iv,acc=accOf(letter,m);
+   marks[m]={fill:keyColor(acc,m),ring:j===0||j===7};
+   labels[m]=[{t:nameOf(letter,acc)}];
+  });
+ }
+ $('scalekb').innerHTML=keyboard(60,83,marks,labels);
+}
+// ми-диез светится на клавише фа розовым, до-бемоль — на клавише си голубым: цвет по знаку, а не по клавише
+
+// ---------- часть 3: гамма или аккорд на двух клавиатурах
+function hornViewer(n){
+ const chord=st.mode==='chord';
+ const [rl,ra]=chord?[st.rootL,st.rootA]:ROOT[n+7];
+ const rootPc=(NAT[rl]+ra+12)%12;
+ const wRoot=60+(rootPc+7)%12,cRoot=wRoot-7;
+ const def=st.mode==='chord'?CHORDS[st.ctype]:SCALE;
+ const cm={},cl={},wm={},wl={};
+ const notes=def.iv.map((iv,j)=>{
+  const cLetter=(rl+def.st[j])%7,cMidi=cRoot+iv,cAcc=accOf(cLetter,cMidi);
+  const wLetter=(cLetter+4)%7,wMidi=cMidi+7,wAcc=accOf(wLetter,wMidi);
+  return {cLetter,cMidi,cAcc,wLetter,wMidi,wAcc,root:j===0};
+ });
+ notes.forEach(x=>{
+  const f=FING[x.wMidi]||['–','–'];
+  const fl=[{t:f[0],c:'var(--bb)',b:true},{t:f[1],c:'var(--f)'}];
+  cm[x.cMidi]={fill:keyColor(0,x.cMidi),ring:x.root};
+  cl[x.cMidi]=[{t:nameOf(x.cLetter,x.cAcc)},...fl];
+  wm[x.wMidi]={fill:keyColor(x.wAcc,x.wMidi),ring:x.root};
+  wl[x.wMidi]=[{t:nameOf(x.wLetter,x.wAcc)},...fl];
+ });
+ const r=notes[0];
+ $('vcap').textContent=chord
+  ? `${latin(r.cLetter,r.cAcc)}${def.sym} (${nameOf(r.cLetter,r.cAcc)}, ${def.name}) — in F пишется ${latin(r.wLetter,r.wAcc)}${def.sym}.`
+  : `${nameOf(r.cLetter,r.cAcc)} — ${def.name} (тоника из ползунка вверху). In F пишется от ${nameOf(r.wLetter,r.wAcc)}.`;
+ $('kbconcert').innerHTML=keyboard(53,84,cm,cl);
+ $('kbhorn').innerHTML=keyboard(53,84,wm,wl);
+}
+// звучащая тоника берётся в октаве, где написанная тоника — от до первой до си первой;
+// обе клавиатуры одного диапазона (фа малой — до третьей), клавиша под клавишей: написанное стоит на квинту правее
+
+// ---------- переключатели-сегменты
+function markSeg(id,value){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(value))))}
+function layout(){
+ markSeg('mode',st.mode);markSeg('ctype',st.ctype);markSeg('flt',st.flt);markSeg('rootL',st.rootL);markSeg('rootA',st.rootA);
+ $('rootrow').style.display=st.mode==='chord'?'':'none';
+ $('viewer').style.display=st.mode==='cards'?'none':'';
+ $('cards').style.display=st.mode==='cards'?'':'none';
+ $('chordrow').style.display=st.mode==='chord'?'':'none';
+}
+
 function render(){
  const n=+k.value,i=n+7;
  let h='';for(let d=-3;d<=3;d++)h+=cell(n+d,d===0);
- document.getElementById('strip').innerHTML=h;
+ $('strip').innerHTML=h;
  let sg='';for(let m=-7;m<=7;m++)sg+='<i data-m="'+m+'" class="'+(m<0?'f':m>0?'s':'')+(m===n?' on':'')+'"></i>';
- document.getElementById('seg').innerHTML=sg;
- document.getElementById('de').textContent=hid?'':'по-немецки: '+MD[i]+'-dur · '+ND[i]+'-moll';
+ $('segbar').innerHTML=sg;
+ $('de').textContent=hid?'':'по-немецки: '+MD[i]+'-dur · '+ND[i]+'-moll';
  row('rs',SO,n,'s','♯');row('rf',FO,n,'f','♭');
- const sc=document.getElementById('sc');sc.innerHTML='';
- const base=L.indexOf(MR[i].replace(/[♭♯]/g,''));
- for(let j=0;j<7;j++){
-  const idx=(base+j)%7;
-  const sh=n>0&&SO.slice(0,n).includes(idx),fl=n<0&&FO.slice(0,-n).includes(idx);
-  const d=document.createElement('div');
-  d.className='chip'+(hid?'':sh?' s':fl?' f':'');
-  d.textContent=hid?'•':L[idx]+(sh?'♯':fl?'♭':'');
-  if(!hid&&j===0)d.style.fontWeight='500';
-  sc.appendChild(d);
- }
+ scaleKeyboard(n);
  let r;
  if(n===0)r='Знаков нет: до мажор и ля минор.';
  else if(n>0)r='Последний диез — '+L[SO[n-1]]+'♯. Тоника на полтона выше: '+MR[i]+'.';
  else if(n===-1)r='Один бемоль — си♭. Фа мажор просто запомнить.';
  else r='Предпоследний бемоль — '+L[FO[-n-2]]+'♭. Он и есть тоника: '+MR[i]+'.';
- document.getElementById('rule').textContent=hid?'':r;
+ $('rule').textContent=hid?'':r;
+ if(st.mode!=='cards')hornViewer(n);
 }
 function jump(e){const t=e.target.closest('[data-m]');if(t){k.value=t.dataset.m;render()}}
-document.getElementById('strip').onclick=jump;
-document.getElementById('seg').onclick=jump;
+$('strip').onclick=jump;
+$('segbar').onclick=jump;
 k.oninput=render;
-document.getElementById('h').onclick=function(){hid=!hid;this.textContent=hid?'Показать ответ':'Скрыть ответ';render()};
-render();
+$('h').onclick=function(){hid=!hid;this.textContent=hid?'Показать ответ':'Скрыть ответ';render()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;save();layout();render();if(st.mode==='cards')cardRender()};
+$('ctype').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ctype=b.dataset.v;save();layout();render()};
+$('rootL').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.rootL=+b.dataset.v;save();layout();render()};
+$('rootA').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.rootA=+b.dataset.v;save();layout();render()};
+
+// ---------- карточки (из «Валторна in F: карточки», только по-русски)
+const SP=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]];
+const FLs=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+const OCT={2:'большая',3:'малая',4:'первая',5:'вторая'};
+const WH=[57,59,60,62,64,65,67,69,71,72,74,76,77,79];
+const acc=a=>a>0?'♯':a<0?'♭':'';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function spell(m,s){const[l,a]=(s=='f'?FLs:SP)[m%12];const o=Math.floor((m-a)/12)-1;return{midi:m,l,a,o,pos:o*7+l}}
+function writ(c){const w=c.midi+7,l=(c.l+4)%7,o=c.o+(c.l+4>=7?1:0),a=w-((o+1)*12+NAT[l]);
+ const r={midi:w,l,a,o,pos:o*7+l};
+ if((a>0&&(l==2||l==6))||(a<0&&(l==0||l==3))){const n=spell(w,'s');n.theo=r;return n}
+ return r}
+const nm=n=>cap(L[n.l]+acc(n.a));
+const altOf=n=>n.a?spell(n.midi,n.a>0?'f':'s'):null;
+function label(n,cls,green){const a=altOf(n);
+ return `<span class="${cls}"${green?' style="color:var(--ok)"':''}>${nm(n)}</span>${a?` <span class="alt">/ ${nm(a)}</span>`:''}${n.theo?` <span class="alt">(${nm(n.theo)})</span>`:''}`}
+const oct=n=>`<p class="oct">${OCT[n.o]} октава</p>`;
+const octIn=n=>` <span class="csub" style="display:inline">${OCT[n.o]} октава</span>`;
+function staff(p,a){const base=80;let s=`<svg width="180" height="110" viewBox="0 0 180 110" role="img" aria-label="нотоносец">`;
+ for(let i=0;i<5;i++){const y=base-i*10;s+=`<line x1="8" x2="172" y1="${y}" y2="${y}" style="stroke:var(--text-muted)" stroke-width="1"/>`}
+ const y=base-(p-30)*5;
+ if(a)s+=`<text x="98" y="${y+6}" font-size="18" text-anchor="end" style="fill:var(--text-primary)">${acc(a)}</text>`;
+ s+=`<ellipse cx="110" cy="${y}" rx="7" ry="5.2" transform="rotate(-20 110 ${y})" style="fill:var(--text-primary)"/>`;
+ s+=p<34?`<line x1="116.5" x2="116.5" y1="${y-1}" y2="${y-35}" style="stroke:var(--text-primary)" stroke-width="1.3"/>`:`<line x1="103.5" x2="103.5" y1="${y+1}" y2="${y+35}" style="stroke:var(--text-primary)" stroke-width="1.3"/>`;
+ return s+`<text x="8" y="18" font-size="12" style="fill:var(--text-muted)">скрипичный ключ, in F</text></svg>`}
+function fing(wm){const f=FING[wm];return `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div><div class="fb">${f[0]}</div><div class="flab" style="padding-left:8px">B♭</div></div><div><div class="ff${BEST[wm]?' best':''}">${f[1]}</div><div class="flab" style="padding-left:8px">F</div></div></div>`}
+function kb(cm,wm,sc,sw){const marks={};
+ if(sc)marks[cm]={fill:'var(--key-nat)'};
+ if(sw)marks[wm]={fill:FSIDE[wm]?'var(--f)':'var(--bb)'};
+ return keyboard(57,79,marks,null)}
+let q=[],shown=false,known=0,total=0;
+const prog=()=>{$('prog').textContent=`Знаю: ${known} из ${total} · осталось ${q.length}`};
+function cardRender(){const card=$('card');
+ if(!q.length){card.innerHTML=`<div class="mid">Колода пройдена</div><p class="csub" style="margin-top:8px">Нажми «Перемешать», чтобы начать заново.</p>`;prog();return}
+ const c=spell(q[0],st.sp),w=writ(c),isC=st.dir=='c';let front,back;
+ if(isC){
+  front=`<p class="csub">Концерт</p><div>${label(c,'big',true)}</div>${oct(c)}`;
+  back=`<p class="csub">Валторна пишется</p><div>${label(w,'mid',false)}${octIn(w)}</div><div class="row">${staff(w.pos,w.a)}${fing(w.midi)}</div>`}
+ else{
+  front=`<p class="csub">Валторна пишется</p><div>${label(w,'big',false)}</div>${oct(w)}${staff(w.pos,w.a)}`;
+  back=`<p class="csub">Звучит (концерт)</p><div>${label(c,'mid',true)}${octIn(c)}</div><div style="margin-top:8px">${fing(w.midi)}</div>`}
+ card.innerHTML=front+(shown?`<div class="ans">${back}</div>`:`<p class="hint">Нажми на карточку, чтобы перевернуть</p>`)+`<div style="margin-top:14px">${kb(c.midi,w.midi,isC||shown,!isC||shown)}<div class="flab" style="margin-top:2px">зелёный — концерт · in F: красный — с большим пальцем, синий — F-сторона</div></div>`;prog()}
+function build(){const f=st.flt;let ms=[];
+ for(let m=59;m<=70;m++){const c=spell(m,st.sp),w=writ(c);if(f===0&&c.a)continue;if(f===2&&w.a)continue;ms.push(m)}
+ $('fout').textContent=f===0?`без знаков в концерте · ${ms.length} нот`:f===2?`без знаков in F · ${ms.length} нот`:`все ${ms.length} нот`;
+ for(let i=ms.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}
+ q=ms;total=ms.length;known=0;shown=false;cardRender()}
+function table(){let r='';for(let m=59;m<=70;m++){const c=spell(m,st.sp),w=writ(c),f=FING[w.midi];
+ r+=`<tr><td class="cc">${nm(c)}</td><td>${nm(w)}${w.theo?` <span class="alt">(${nm(w.theo)})</span>`:''}</td><td class="b">${f[0]}</td><td class="fz"><span class="${BEST[w.midi]?'best':''}">${f[1]}</span></td></tr>`}
+ $('tbody').innerHTML=r}
+const flipCard=()=>{shown=!shown;cardRender()};
+const doKnow=()=>{if(q.length){q.shift();known++;shown=false;cardRender()}};
+const doAgain=()=>{if(q.length){q.push(q.shift());shown=false;cardRender()}};
+$('card').addEventListener('click',flipCard);
+$('flip').addEventListener('click',flipCard);
+$('know').addEventListener('click',doKnow);
+$('again').addEventListener('click',doAgain);
+$('shuf').addEventListener('click',build);
+$('flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.flt=+b.dataset.v;save();layout();build()};
+$('sp').addEventListener('change',e=>{st.sp=e.target.value;save();shown=false;cardRender();table()});
+$('dir').addEventListener('change',e=>{st.dir=e.target.value;save();shown=false;cardRender()});
+document.addEventListener('keydown',e=>{if(st.mode!=='cards')return;const tg=e.target.tagName;if(tg=='SELECT'||tg=='INPUT'||tg=='BUTTON')return;
+ if(e.key==' '||e.key=='Enter'){e.preventDefault();flipCard()}else if(e.key=='ArrowRight')doKnow();else if(e.key=='ArrowLeft')doAgain()});
+$('sp').value=st.sp;$('dir').value=st.dir;
+
+layout();render();build();table();
+}
 </script>
 </body>
 </html>
