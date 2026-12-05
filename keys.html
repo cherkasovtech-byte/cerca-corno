@@ -120,6 +120,12 @@ td.fz span.best{border-color:var(--ok)}
 .seg.grid3 button{width:100%;padding:0 4px;border:0;background:var(--page);overflow:hidden;text-overflow:ellipsis}
 .seg.grid3 button[aria-pressed=true]{background:var(--text-primary);color:var(--page)}
 #ladhint{margin-top:6px}
+.seg.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:1px;background:var(--border)}
+.seg.grid2 button{width:100%;border:0;background:var(--page)}
+.seg.grid2 button[aria-pressed=true]{background:var(--text-primary);color:var(--page)}
+.seg.modes button{height:auto;min-height:44px;padding:5px 4px;line-height:1.25}
+.seg.modes small{display:block;font-size:12px;font-weight:400;opacity:.75}
+.c .nm.other{opacity:.45}
 </style>
 </head>
 <body>
@@ -143,7 +149,8 @@ td.fz span.best{border-color:var(--ok)}
 
 <!-- ЧАСТЬ 2. Гамма на клавиатуре, с выбором лада -->
 <div class="lbl" data-t="scaleTitle"></div>
-<div class="seg grid3" id="lad" role="group" aria-label="mode"></div>
+<div class="seg grid2" id="tonal" role="group" aria-label="major or minor"></div>
+<div class="seg grid3 modes" id="lad" role="group" aria-label="mode"></div>
 <div class="cap" id="ladhint"></div>
 <div id="scalekb" style="margin-top:8px"></div>
 <div class="legend">
@@ -233,18 +240,22 @@ const FING={54:['123','2'],55:['13','0'],56:['23','23'],57:['12','12'],58:['1','
 const BEST={67:true},FSIDE={67:true};
 
 const MAJ=[0,2,4,5,7,9,11];
-const MODES=[
- {id:'lydian',alt:[0,0,0,1,0,0,0]},
- {id:'ionian',alt:[0,0,0,0,0,0,0]},
- {id:'mixolydian',alt:[0,0,0,0,0,0,-1]},
- {id:'dorian',alt:[0,0,-1,0,0,0,-1]},
- {id:'aeolian',alt:[0,0,-1,0,0,-1,-1]},
- {id:'phrygian',alt:[0,-1,-1,0,0,-1,-1]},
- {id:'locrian',alt:[0,-1,-1,0,-1,-1,-1]},
- {id:'harmonic',alt:[0,0,-1,0,0,-1,0]},
- {id:'melodic',alt:[0,0,-1,0,0,0,0]}];
-// лады как поправки к мажору по ступеням: −1 — ступень понижена, +1 — повышена.
-// Первые семь стоят от самого светлого к самому тёмному: каждый следующий понижает ещё одну ступень.
+const NMIN=[0,2,3,5,7,8,10];
+const GROUPS={
+ major:{base:MAJ,modes:[
+  {id:'lydian',alt:[0,0,0,1,0,0,0]},
+  {id:'ionian',alt:[0,0,0,0,0,0,0]},
+  {id:'mixolydian',alt:[0,0,0,0,0,0,-1]},
+  {id:'harmonicMaj',alt:[0,0,0,0,0,-1,0]}]},
+ minor:{base:NMIN,modes:[
+  {id:'dorian',alt:[0,0,0,0,0,1,0]},
+  {id:'aeolian',alt:[0,0,0,0,0,0,0]},
+  {id:'phrygian',alt:[0,-1,0,0,0,0,0]},
+  {id:'locrian',alt:[0,-1,0,0,-1,0,0]},
+  {id:'harmonic',alt:[0,0,0,0,0,0,1]},
+  {id:'melodic',alt:[0,0,0,0,0,1,1]}]}};
+// мажорные лады — поправки к натуральному мажору, минорные — к натуральному минору (−1 ступень ниже, +1 выше).
+// Внутри группы церковные лады стоят от светлого к тёмному: лидийский, ионийский, миксолидийский; дорийский, эолийский, фригийский, локрийский
 
 const CHORDS={
  maj:{iv:[0,4,7],st:[0,2,4],sym:''},
@@ -261,10 +272,11 @@ ru:{title1:'Ключевые знаки',major:'мажор',minor:'минор',f
  legNat:'без знака',legSharp:'диез',legFlat:'бемоль',legWhite:'на белых клавишах (ми♯, си♯, до♭, фа♭) ярче:',legMain:'1, 3, 5 ступени ярче, остальные бледнее; тоника обведена',
  hide:'Скрыть ответ',show:'Показать ответ',
  rule0:'Знаков нет: до мажор и ля минор.',ruleS:(x,t)=>`Последний диез — ${x}. Тоника на полтона выше: ${t}.`,ruleF1:'Один бемоль — си♭. Фа мажор просто запомнить.',ruleF:(x,t)=>`Предпоследний бемоль — ${x}. Он и есть тоника: ${t}.`,
- modes:{lydian:'лидийский',ionian:'ионийский',mixolydian:'миксолидийский',dorian:'дорийский',aeolian:'эолийский',phrygian:'фригийский',locrian:'локрийский',harmonic:'гарм. минор',melodic:'мелод. минор'},
- modesFull:{lydian:'лидийский',ionian:'ионийский (мажор)',mixolydian:'миксолидийский',dorian:'дорийский',aeolian:'эолийский (натуральный минор)',phrygian:'фригийский',locrian:'локрийский',harmonic:'гармонический минор',melodic:'мелодический минор'},
- hints:{lydian:'мажор с высокой 4-й',ionian:'обычный мажор',mixolydian:'мажор с низкой 7-й',dorian:'минор с высокой 6-й',aeolian:'натуральный минор',phrygian:'минор с низкой 2-й',locrian:'минор с низкими 2-й и 5-й',harmonic:'натуральный минор с высокой 7-й',melodic:'минор с высокими 6-й и 7-й (так играют вверх)'},
- ladCap:(name,hint,deg)=>`${name}: ${hint} · ступени ${deg}. Лады от лидийского до локрийского стоят от самого светлого к самому тёмному: каждый следующий понижает ещё одну ступень.`,
+ modes:{lydian:'лидийский',ionian:'натуральный',mixolydian:'миксолидийский',harmonicMaj:'гармонический',dorian:'дорийский',aeolian:'натуральный',phrygian:'фригийский',locrian:'локрийский',harmonic:'гармонический',melodic:'мелодический'},
+ tonalBtn:(name,t)=>`${name} ${t}`,
+ modesFull:{lydian:'лидийский',ionian:'мажор',mixolydian:'миксолидийский',harmonicMaj:'гармонический мажор',dorian:'дорийский',aeolian:'минор',phrygian:'фригийский',locrian:'локрийский',harmonic:'гармонический минор',melodic:'мелодический минор'},
+ hints:{lydian:'мажор с высокой 4-й',ionian:'натуральный мажор',mixolydian:'мажор с низкой 7-й',harmonicMaj:'мажор с низкой 6-й',dorian:'минор с высокой 6-й',aeolian:'натуральный минор',phrygian:'минор с низкой 2-й',locrian:'минор с низкими 2-й и 5-й',harmonic:'минор с высокой 7-й',melodic:'минор с высокими 6-й и 7-й (так играют вверх)'},
+ ladCap:(full,hint,tonal)=>`${full}: ${hint}. Ступени считаются от натурального ${tonal==='major'?'мажора':'минора'}.`,
  hornTitle:'Валторна in F',modeScale:'Гамма',modeChord:'Аккорд',modeCards:'Карточки',fromNote:'От ноты:',
  concertKb:'Концертный строй',concertSub:' · звучит',hornKb:'Валторна in F',hornSub:' · пишется',bbSide:'B♭-сторона',fSide:'F-сторона',
  hornNote:'Гамма — от тоники из ползунка ключевых знаков и в выбранном выше ладу; аккорд — от ноты, выбранной здесь. Концертные ноты зелёные (на чёрных клавишах тёмно-зелёные). Аппликатуры — стандартные для двойной валторны F/B♭; сверь со своими.',
@@ -284,10 +296,11 @@ en:{title1:'Key signatures',major:'major',minor:'minor',flats7:'7 flats',sharps7
  legNat:'natural',legSharp:'sharp',legFlat:'flat',legWhite:'on white keys (E♯, B♯, C♭, F♭) brighter:',legMain:'degrees 1, 3, 5 brighter, the rest paler; tonic outlined',
  hide:'Hide answer',show:'Show answer',
  rule0:'No accidentals: C major and A minor.',ruleS:(x,t)=>`The last sharp is ${x}. The tonic is a semitone higher: ${t}.`,ruleF1:'One flat, B♭. F major: just remember it.',ruleF:(x,t)=>`The second-to-last flat is ${x}. It is the tonic: ${t}.`,
- modes:{lydian:'Lydian',ionian:'Ionian',mixolydian:'Mixolydian',dorian:'Dorian',aeolian:'Aeolian',phrygian:'Phrygian',locrian:'Locrian',harmonic:'harm. minor',melodic:'mel. minor'},
- modesFull:{lydian:'Lydian',ionian:'Ionian (major)',mixolydian:'Mixolydian',dorian:'Dorian',aeolian:'Aeolian (natural minor)',phrygian:'Phrygian',locrian:'Locrian',harmonic:'harmonic minor',melodic:'melodic minor'},
- hints:{lydian:'major with a raised 4th',ionian:'plain major',mixolydian:'major with a lowered 7th',dorian:'minor with a raised 6th',aeolian:'natural minor',phrygian:'minor with a lowered 2nd',locrian:'minor with lowered 2nd and 5th',harmonic:'natural minor with a raised 7th',melodic:'minor with raised 6th and 7th (ascending)'},
- ladCap:(name,hint,deg)=>`${name}: ${hint} · degrees ${deg}. Lydian to Locrian go from brightest to darkest: each one lowers one more degree.`,
+ modes:{lydian:'Lydian',ionian:'natural',mixolydian:'Mixolydian',harmonicMaj:'harmonic',dorian:'Dorian',aeolian:'natural',phrygian:'Phrygian',locrian:'Locrian',harmonic:'harmonic',melodic:'melodic'},
+ tonalBtn:(name,t)=>`${name} ${t}`,
+ modesFull:{lydian:'Lydian',ionian:'major',mixolydian:'Mixolydian',harmonicMaj:'harmonic major',dorian:'Dorian',aeolian:'minor',phrygian:'Phrygian',locrian:'Locrian',harmonic:'harmonic minor',melodic:'melodic minor'},
+ hints:{lydian:'major with a raised 4th',ionian:'natural major',mixolydian:'major with a lowered 7th',harmonicMaj:'major with a lowered 6th',dorian:'minor with a raised 6th',aeolian:'natural minor',phrygian:'minor with a lowered 2nd',locrian:'minor with lowered 2nd and 5th',harmonic:'minor with a raised 7th',melodic:'minor with raised 6th and 7th (ascending)'},
+ ladCap:(full,hint,tonal)=>`${full}: ${hint}. Degrees are counted from the natural ${tonal}.`,
  hornTitle:'Horn in F',modeScale:'Scale',modeChord:'Chord',modeCards:'Flashcards',fromNote:'Root:',
  concertKb:'Concert pitch',concertSub:' · sounds',hornKb:'Horn in F',hornSub:' · written',bbSide:'B♭ side',fSide:'F side',
  hornNote:'Scale: tonic from the key signature slider, in the mode chosen above; chord: from the root chosen here. Concert notes are green (dark green on black keys). Standard double horn F/B♭ fingerings; check them against yours.',
@@ -305,14 +318,19 @@ en:{title1:'Key signatures',major:'major',minor:'minor',flats7:'7 flats',sharps7
 
 const $=id=>document.getElementById(id);
 const k=$('k');let hid=false;
-let st={lang:'ru',mode:'scale',ctype:'maj',rootL:0,rootA:0,lad:'ionian',sp:'s',dir:'c',flt:1};
+let st={lang:'ru',mode:'scale',ctype:'maj',rootL:0,rootA:0,tonal:'major',ladMaj:'ionian',ladMin:'aeolian',sp:'s',dir:'c',flt:1};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem('keysHorn')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('keysHorn',JSON.stringify(st))}catch(e){}};
 const tx=()=>T[st.lang];
 const letters=()=>st.lang==='ru'?LR:LE;
 const nameOf=(letter,acc)=>letters()[letter]+ACC[acc];
 const latin=(letter,acc)=>LE[letter]+ACC[acc];
-const modeOf=()=>MODES.find(m=>m.id===st.lad)||MODES[1];
+const group=()=>GROUPS[st.tonal]||GROUPS.major;
+const ladId=()=>st.tonal==='minor'?st.ladMin:st.ladMaj;
+const modeOf=()=>group().modes.find(m=>m.id===ladId())||group().modes[1];
+const formula=alt=>{const f=alt.map((a,d)=>a?(d+1)+(a>0?'+':'-'):'').filter(Boolean).join(' ');return f||'—'};
+function tonicOf(n){return st.tonal==='minor'?minorOf(n+7):ROOT[n+7]}
+// тоника гаммы: мажорная или параллельная минорная из той же карточки ключевых знаков
 
 // ---------- клавиатура: low/high — белые клавиши по краям; marks: midi -> {fill, ring, pale}; labels: midi -> [{t, c, b}]
 function keyboard(low,high,marks,labels){
@@ -341,9 +359,9 @@ function keyboard(low,high,marks,labels){
 
 // ---------- гамма в выбранном ладу: ноты от тоники вверх на октаву
 function scaleNotes(rl,ra,rootMidi){
-  const alt=modeOf().alt;
+  const alt=modeOf().alt,base=group().base;
   return [0,1,2,3,4,5,6,7].map(j=>{
-    const deg=j%7,letter=(rl+j)%7,midi=rootMidi+MAJ[deg]+alt[deg]+(j===7?12:0);
+    const deg=j%7,letter=(rl+j)%7,midi=rootMidi+base[deg]+alt[deg]+(j===7?12:0);
     return {deg,letter,midi,acc:accOf(letter,midi),degLabel:(deg+1)+(alt[deg]>0?'+':alt[deg]<0?'-':''),main:deg===0||deg===2||deg===4,root:deg===0};
   });
 }
@@ -362,17 +380,25 @@ function row(id,order,n,type){
  });
 }
 function minorOf(i){const[rl,ra]=ROOT[i];const l=(rl+5)%7;return [l,accOf(l,NAT[rl]+ra+9)]}
+// параллельный минор: на сексту выше мажорной тоники (на малую терцию ниже)
 function cell(m,sel){
  if(m<-7||m>7)return '<div class="c e"></div>';
  const i=m+7,t=m>0?'s':m<0?'f':'',L=tx();
  const sg=m>0?m+'♯':m<0?(-m)+'♭':'0';
  const [ml,ma]=minorOf(i);
- return '<div class="c'+(sel?' sel':'')+'" data-m="'+m+'"><div class="sg '+t+'">'+sg+'</div><div class="nm">'+(hid?'?':nameOf(...ROOT[i]))+'</div><div class="sub">'+L.major+'</div><div class="nm">'+(hid?'?':nameOf(ml,ma))+'</div><div class="sub">'+L.minor+'</div></div>';
+ return '<div class="c'+(sel?' sel':'')+'" data-m="'+m+'"><div class="sg '+t+'">'+sg+'</div><div class="nm'+(sel&&st.tonal==='minor'?' other':'')+'">'+(hid?'?':nameOf(...ROOT[i]))+'</div><div class="sub">'+L.major+'</div><div class="nm'+(sel&&st.tonal==='major'?' other':'')+'">'+(hid?'?':nameOf(ml,ma))+'</div><div class="sub">'+L.minor+'</div></div>';
 }
 
 // ---------- часть 2
 function scalePart(n){
- const [rl,ra]=ROOT[n+7],L=tx(),marks={},labels={};
+ const [rl,ra]=tonicOf(n),L=tx(),marks={},labels={};
+ const [ml,ma]=minorOf(n+7);
+ $('tonal').innerHTML=`<button data-v="major">${hid?L.major:L.tonalBtn(nameOf(...ROOT[n+7]),L.major)}</button><button data-v="minor">${hid?L.minor:L.tonalBtn(nameOf(ml,ma),L.minor)}</button>`;
+ const g=group();
+ $('lad').style.gridTemplateColumns=`repeat(${g.modes.length===4?4:3},minmax(0,1fr))`;
+ $('lad').innerHTML=g.modes.map(m=>`<button data-v="${m.id}">${L.modes[m.id]}<small>${formula(m.alt)}</small></button>`).join('');
+ markSeg('tonal',st.tonal);markSeg('lad',ladId());
+ // переключатель «мажор / минор» с тониками текущей карточки и кнопки ладов этой группы с формулой снизу
  const notes=scaleNotes(rl,ra,60+((NAT[rl]+ra+12)%12));
  if(!hid){
   notes.forEach(x=>{
@@ -381,14 +407,13 @@ function scalePart(n){
   });
  }
  $('scalekb').innerHTML=keyboard(60,83,marks,labels);
- const deg=notes.slice(0,7).map(x=>x.degLabel).join(' ');
- $('ladhint').textContent=L.ladCap(L.modesFull[st.lad],L.hints[st.lad],deg);
+ $('ladhint').textContent=L.ladCap(nameOf(rl,ra)+' '+L.modesFull[ladId()],L.hints[ladId()],st.tonal);
 }
 
 // ---------- часть 3: гамма или аккорд на двух клавиатурах одного диапазона
 function hornViewer(n){
  const chord=st.mode==='chord',L=tx();
- const [rl,ra]=chord?[st.rootL,st.rootA]:ROOT[n+7];
+ const [rl,ra]=chord?[st.rootL,st.rootA]:tonicOf(n);
  const rootPc=(NAT[rl]+ra+12)%12;
  const wRoot=60+(rootPc+7)%12,cRoot=wRoot-7;
  let raw;
@@ -407,7 +432,7 @@ function hornViewer(n){
  });
  const r=notes[0];
  if(chord){const d=CHORDS[st.ctype];$('vcap').textContent=L.capChord(latin(r.letter,r.acc)+d.sym,nameOf(r.letter,r.acc),L.chordNames[st.ctype],latin(r.wLetter,r.wAcc)+d.sym)}
- else $('vcap').textContent=L.capScale(nameOf(r.letter,r.acc),L.modesFull[st.lad],nameOf(r.wLetter,r.wAcc));
+ else $('vcap').textContent=L.capScale(nameOf(r.letter,r.acc),L.modesFull[ladId()],nameOf(r.wLetter,r.wAcc));
  $('kbconcert').innerHTML=keyboard(53,84,cm,cl);
  $('kbhorn').innerHTML=keyboard(53,84,wm,wl);
 }
@@ -420,14 +445,13 @@ function texts(){
  const L=tx();document.documentElement.lang=st.lang;
  document.title=st.lang==='ru'?'Ключевые знаки и валторна in F':'Key signatures and horn in F';
  document.querySelectorAll('[data-t]').forEach(el=>{const v=L[el.dataset.t];if(typeof v==='string')el.textContent=v});
- $('lad').innerHTML=MODES.map(m=>`<button data-v="${m.id}">${L.modes[m.id]}</button>`).join('');
  $('rootL').innerHTML=letters().map((n,i)=>`<button data-v="${i}">${n}</button>`).join('');
  $('thead').innerHTML=L.th.map(h=>`<th>${h}</th>`).join('');
  $('h').textContent=hid?L.show:L.hide;
 }
 function layout(){
  markSeg('lang',st.lang);markSeg('mode',st.mode);markSeg('ctype',st.ctype);markSeg('flt',st.flt);
- markSeg('rootL',st.rootL);markSeg('rootA',st.rootA);markSeg('lad',st.lad);
+ markSeg('rootL',st.rootL);markSeg('rootA',st.rootA);
  $('viewer').style.display=st.mode==='cards'?'none':'';
  $('cards').style.display=st.mode==='cards'?'':'none';
  $('chordrow').style.display=st.mode==='chord'?'':'none';
@@ -462,7 +486,8 @@ segClick('mode',v=>{st.mode=v;if(v==='cards')setTimeout(cardRender)});
 segClick('ctype',v=>{st.ctype=v});
 segClick('rootL',v=>{st.rootL=+v});
 segClick('rootA',v=>{st.rootA=+v});
-segClick('lad',v=>{st.lad=v});
+segClick('lad',v=>{if(st.tonal==='minor')st.ladMin=v;else st.ladMaj=v});
+segClick('tonal',v=>{st.tonal=v});
 segClick('lang',v=>{st.lang=v;texts();layout();build();table()});
 
 // ---------- карточки (из «Валторна in F: карточки»)
